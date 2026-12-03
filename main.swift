@@ -75,6 +75,10 @@ struct DeviceEntry: Codable {
     var name: String
     var channel: Int
     var note: String?   // 例如 "2.4G 接收器" / "蓝牙"，仅用于显示
+    // 折中方案：切到这台设备时，提示键盘要按哪个键（例如 "Fn+X"）。
+    // 键盘切槽完全在固件里，主机无法代劳，只能在切鼠标时顺手提醒。
+    // 留空则不提示。这个字段不影响任何原有键位/触发器配置。
+    var kbKey: String?
 }
 
 struct ConfigFile: Codable {
@@ -325,6 +329,7 @@ let tapCallback: CGEventTapCallBack = { proxy, type, event, _ in
                     if let dev = gCmdDevice {
                         sendBA(dev, baFrame([0xBA, 0xA5, 0xAE, 0x00, 0x00, 0x00, 0x00, dbl]),
                                label: "double-click switch")
+                        showKeyboardHint(dbl)
                     } else {
                         print("[switch] 0xBA 通道未打开，无法切换（检查输入监控授权）")
                     }
@@ -372,6 +377,7 @@ let tapCallback: CGEventTapCallBack = { proxy, type, event, _ in
             if let dev = gCmdDevice {
                 sendBA(dev, baFrame([0xBA, 0xA5, 0xAE, 0x00, 0x00, 0x00, 0x00, ch]),
                        label: "click switch")
+                showKeyboardHint(ch)
             } else {
                 print("[switch] 0xBA 通道未打开，无法切换（检查输入监控授权）")
             }
@@ -411,6 +417,7 @@ let tapCallback: CGEventTapCallBack = { proxy, type, event, _ in
                         gCmdDevice = dev
                         sendBA(dev, baFrame([0xBA, 0xA5, 0xAE, 0x00, 0x00, 0x00, 0x00, ch]),
                                label: "ctrl-up double switch")
+                        showKeyboardHint(ch)
                     } else {
                         print("[switch] 0xBA 通道未打开，无法切换（检查输入监控授权）")
                     }
@@ -1036,6 +1043,49 @@ private var gBarToggleMenuItem: NSMenuItem?
 private var gDeviceMenu: NSMenu?          // 「切换设备」子菜单，打开时按配置重建
 private var gLastTarget: UInt8? = nil     // 本机最近一次发送的目标信道（仅 UI 提示，不是鼠标真实位置）
 private var gBarServiceOn = true          // 「服务」= 中键双击自动切屏监听
+private var gHintWindow: NSPanel?         // 切鼠标时的键盘按键提示浮窗
+
+/// 键盘切槽在固件内部完成，主机无法代劳。折中方案：切鼠标成功后弹一个短提示，
+/// 告诉用户键盘要按哪个 Fn 键（读 devices.json 的 kbKey 字段）。
+private func showKeyboardHint(_ ch: UInt8) {
+    guard let d = gDevices.first(where: { $0.channel == Int(ch) }),
+          let key = d.kbKey?.trimmingCharacters(in: .whitespacesAndNewlines),
+          !key.isEmpty else { return }
+    let text = "鼠标已切到 \(d.name) · 键盘请按 \(key)"
+    DispatchQueue.main.async {
+        gHintWindow?.orderOut(nil)
+        let w = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 320, height: 54),
+                        styleMask: [.borderless, .nonactivatingPanel],
+                        backing: .buffered, defer: false)
+        w.isOpaque = false
+        w.backgroundColor = .clear
+        w.level = .statusBar
+        w.hasShadow = true
+        if let screen = NSScreen.main {
+            let sf = screen.visibleFrame
+            w.setFrameOrigin(NSPoint(x: sf.midX - 160, y: sf.maxY - 76))
+        }
+        let view = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: 320, height: 54))
+        view.material = .popover
+        view.state = .active
+        view.wantsLayer = true
+        view.layer?.cornerRadius = 12
+        view.layer?.masksToBounds = true
+        let lbl = NSTextField(labelWithString: text)
+        lbl.frame = NSRect(x: 14, y: 16, width: 292, height: 22)
+        lbl.font = NSFont.systemFont(ofSize: 14, weight: .semibold)
+        lbl.alignment = .center
+        lbl.textColor = .labelColor
+        view.addSubview(lbl)
+        w.contentView = view
+        w.orderFrontRegardless()
+        gHintWindow = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
+            w.orderOut(nil)
+            if gHintWindow === w { gHintWindow = nil }
+        }
+    }
+}
 
 /// 信道 → 显示名（优先用配置里的设备名，没配就退回「信道 N」）
 private func barDeviceName(_ ch: UInt8) -> String {
@@ -1063,6 +1113,7 @@ private func barSendChannel(_ ch: UInt8, _ label: String) {
     let text = "上次目标：\(barChannelName(ch))"
     gLastTarget = ch
     print("[bar] \(text)")
+    showKeyboardHint(ch)
     barRefreshUI()
 }
 

@@ -39,6 +39,9 @@ def load_devices():
                 item = {"name": str(d["name"]), "channel": ch}
                 if d.get("note"):
                     item["note"] = str(d["note"])
+                # 折中方案：键盘该按哪个 Fn 键（切鼠标时提示），原样透传
+                if d.get("kbKey"):
+                    item["kbKey"] = str(d["kbKey"])
                 out.append(item)
         return sorted(out, key=lambda x: x["channel"])
     except FileNotFoundError:
