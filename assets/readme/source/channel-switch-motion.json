@@ -1,0 +1,25 @@
+{
+  "width": 1200,
+  "fps": 30,
+  "duration": 4.8,
+  "colors": 256,
+  "dither": "none",
+  "clip_to_base_alpha": true,
+  "max_size_mb": 2.0,
+  "reveals": [
+    {
+      "id": "hid-packet-flow",
+      "axis": "x",
+      "start": 0.35,
+      "end": 1.45,
+      "exit": { "start": 3.95, "end": 4.75 }
+    }
+  ],
+  "layers": [
+    {
+      "id": "target-active",
+      "enter": { "start": 1.25, "end": 1.95, "from": [0, 18] },
+      "exit": { "start": 3.95, "end": 4.75, "to": [0, 10] }
+    }
+  ]
+}

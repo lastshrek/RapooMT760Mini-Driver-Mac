@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="390" viewBox="0 0 1200 390"
+     role="img" aria-labelledby="tf-title tf-desc">
+  <title id="tf-title">Ctrl+↑ 0.22 秒双击判定与 macOS 菜单栏状态</title>
+  <desc id="tf-desc">左半区展示固件把中键映射为 Ctrl+↑ 时的 0.22 秒判定时间窗：单击超时补发调度中心，双击拦截并发送 0xBA 切换指令。右半区展示 macOS 菜单栏三色状态灯、核心菜单项与两项必开隐私权限。</desc>
+
+  <defs>
+    <clipPath id="tf-clip">
+      <rect width="1200" height="390" rx="22"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#tf-clip)">
+    <!-- 主背景 -->
+    <rect width="1200" height="390" rx="22" fill="#0E1116"/>
+    <rect x="1" y="1" width="1198" height="388" rx="21" fill="none" stroke="#222B38" stroke-width="1.5"/>
+
+    <!-- 左栏：Ctrl+↑ 0.22 秒双击判定机制 -->
+    <g id="ctrl-up-flow" transform="translate(44 36)">
+      <text x="0" y="26"
+            font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="28" font-weight="700" fill="#F8FAFC">Ctrl+↑ 0.22s 双击判定</text>
+      <text x="0" y="54"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="18" fill="#94A3B8">兼容中键被固件绑定为调度中心快捷键的鼠标</text>
+
+      <!-- 触发起点框 -->
+      <rect x="0" y="76" width="548" height="60" rx="12" fill="#161D28" stroke="#334155" stroke-width="1.5"/>
+      <rect x="16" y="90" width="92" height="32" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1.2"/>
+      <text x="62" y="112" text-anchor="middle"
+            font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+            font-size="18" font-weight="700" fill="#F8FAFC">Ctrl+↑</text>
+      <text x="124" y="113"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="20" font-weight="600" fill="#E2E8F0">首次按下暂扣 0.22 秒，等待二次判定</text>
+
+      <!-- 分叉连接线（从中心对称分叉到左右两张卡片顶中点） -->
+      <path d="M 274 136 L 274 160 L 132 160 L 132 184" fill="none" stroke="#22C55E" stroke-width="2"/>
+      <path d="M 274 136 L 274 160 L 416 160 L 416 184" fill="none" stroke="#38BDF8" stroke-width="2"/>
+
+      <!-- 左分支：双击切换 -->
+      <rect x="0" y="184" width="264" height="136" rx="14" fill="#10251C" stroke="#22C55E" stroke-width="1.5"/>
+      <text x="20" y="216"
+            font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+            font-size="18" font-weight="700" fill="#4ADE80">&lt; 220ms 再次按下</text>
+      <text x="20" y="250"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="21" font-weight="700" fill="#F0FDF4">吞掉两次快捷键</text>
+      <text x="20" y="280"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="19" fill="#BBF7D0">立即发送 0xBA 切设备</text>
+      <text x="20" y="306"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="17" fill="#86EFAC">不误触调度中心</text>
+
+      <!-- 右分支：单击照旧 -->
+      <rect x="284" y="184" width="264" height="136" rx="14" fill="#131E2C" stroke="#38BDF8" stroke-width="1.5"/>
+      <text x="304" y="216"
+            font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+            font-size="18" font-weight="700" fill="#7DD3FC">≥ 220ms 无后续</text>
+      <text x="304" y="250"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="21" font-weight="700" fill="#F0F9FF">原样补发 Ctrl+↑</text>
+      <text x="304" y="280"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="19" fill="#BAE6FD">正常弹出调度中心</text>
+      <text x="304" y="306"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="17" fill="#7DD3FC">保留原生单击手感</text>
+    </g>
+
+    <!-- 中间竖分隔线 -->
+    <line x1="616" y1="36" x2="616" y2="354" stroke="#1E2736" stroke-width="1.5"/>
+
+    <!-- 右栏：macOS 菜单栏状态与两项授权 -->
+    <g id="menubar-status" transform="translate(644 36)">
+      <text x="0" y="26"
+            font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="28" font-weight="700" fill="#F8FAFC">菜单栏状态与必开权限</text>
+      <text x="0" y="54"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="18" fill="#94A3B8">左键开关监听 · 右键切换设备 / 试切信道 / 硬件诊断</text>
+
+      <!-- 三色图标状态条 -->
+      <g transform="translate(0 76)"
+         font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif">
+        <rect x="0" y="0" width="164" height="44" rx="10" fill="#12281E" stroke="#22C55E" stroke-width="1.2"/>
+        <circle cx="22" cy="22" r="6" fill="#22C55E"/>
+        <text x="38" y="29" font-size="19" font-weight="700" fill="#DCFCE7">绿 · 运行中</text>
+
+        <rect x="174" y="0" width="164" height="44" rx="10" fill="#181F2A" stroke="#475569" stroke-width="1.2"/>
+        <circle cx="196" cy="22" r="6" fill="#CBD5E1"/>
+        <text x="212" y="29" font-size="19" font-weight="700" fill="#E2E8F0">白 · 已停止</text>
+
+        <rect x="348" y="0" width="164" height="44" rx="10" fill="#291E10" stroke="#F59E0B" stroke-width="1.2"/>
+        <circle cx="370" cy="22" r="6" fill="#F59E0B"/>
+        <text x="386" y="29" font-size="19" font-weight="700" fill="#FEF3C7">橙 · 待授权</text>
+      </g>
+
+      <!-- 模拟菜单项 + 两项权限对照 -->
+      <rect x="0" y="138" width="248" height="182" rx="14" fill="#151C26" stroke="#2B374B" stroke-width="1.5"/>
+      <text x="18" y="168"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="19" font-weight="700" fill="#F8FAFC">切换设备 ▸</text>
+      <text x="20" y="198"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="17" fill="#64748B">Mac A（本机）</text>
+      <text x="230" y="198" text-anchor="end"
+            font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+            font-size="16" fill="#475569">⌥⌘1</text>
+
+      <text x="20" y="226"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="17" font-weight="700" fill="#4ADE80">▸ Mac B · CH 2</text>
+      <text x="230" y="226" text-anchor="end"
+            font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+            font-size="16" font-weight="700" fill="#4ADE80">⌥⌘2</text>
+
+      <text x="20" y="254"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="17" fill="#CBD5E1">Windows · CH 3</text>
+      <text x="230" y="254" text-anchor="end"
+            font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+            font-size="16" fill="#94A3B8">⌥⌘3</text>
+
+      <line x1="16" y1="272" x2="232" y2="272" stroke="#243041" stroke-width="1"/>
+      <text x="18" y="300"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="18" fill="#94A3B8">任意信道 1-4 · 硬件诊断</text>
+
+      <!-- 右侧两项 TCC 权限卡 -->
+      <rect x="266" y="138" width="246" height="84" rx="12" fill="#161D28" stroke="#334155" stroke-width="1.3"/>
+      <text x="284" y="170"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="20" font-weight="700" fill="#F8FAFC">① 辅助功能</text>
+      <text x="284" y="202"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="18" fill="#94A3B8">双击判定与按键重映射</text>
+
+      <rect x="266" y="236" width="246" height="84" rx="12" fill="#161D28" stroke="#334155" stroke-width="1.3"/>
+      <text x="284" y="268"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="20" font-weight="700" fill="#F8FAFC">② 输入监控</text>
+      <text x="284" y="300"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="18" fill="#94A3B8">打开 0xBA HID 指令通道</text>
+    </g>
+  </g>
+</svg>

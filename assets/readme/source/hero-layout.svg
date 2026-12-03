@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="400" viewBox="0 0 1200 400"
+     role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">RapooKeys — 雷柏 MT760 mini 跨设备软切换工具</title>
+  <desc id="hero-desc">面向 macOS 与 Windows 的雷柏 MT760 mini 多模鼠标软切换与按键自定义工具。通过向接收器发送 32 字节 0xBA HID 指令，实现双击中键或菜单栏一点即切。</desc>
+
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D1117"/>
+      <stop offset="60%" stop-color="#111722"/>
+      <stop offset="100%" stop-color="#151D2B"/>
+    </linearGradient>
+
+    <radialGradient id="subject-glow" cx="50%" cy="52%" r="48%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#22C55E" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0D1117" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="accent-line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22C55E" stop-opacity="0.9"/>
+      <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+
+    <clipPath id="canvas-clip">
+      <rect width="1200" height="400" rx="24"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#canvas-clip)">
+    <!-- 主画布底色 -->
+    <rect width="1200" height="400" rx="24" fill="url(#bg-grad)"/>
+    <rect x="1" y="1" width="1198" height="398" rx="23" fill="none" stroke="#232C3A" stroke-width="1.5"/>
+
+    <!-- 右侧硬件主体展示区精密托盘（预留给混合合成的鼠标主体） -->
+    <g id="subject-stage">
+      <ellipse cx="945" cy="208" rx="225" ry="175" fill="url(#subject-glow)"/>
+      <!-- 精密测量刻度环 -->
+      <circle cx="945" cy="204" r="158" fill="none" stroke="#243041" stroke-width="1.2" stroke-dasharray="4 7"/>
+      <circle cx="945" cy="204" r="122" fill="none" stroke="#1E2836" stroke-width="1"/>
+      <!-- 精密十字准线微标 -->
+      <line x1="762" y1="204" x2="782" y2="204" stroke="#334155" stroke-width="1.5"/>
+      <line x1="1108" y1="204" x2="1128" y2="204" stroke="#334155" stroke-width="1.5"/>
+      <line x1="945" y1="24" x2="945" y2="42" stroke="#334155" stroke-width="1.5"/>
+      <line x1="945" y1="366" x2="945" y2="382" stroke="#334155" stroke-width="1.5"/>
+      <!-- 硬件技术角标 -->
+      <text x="1146" y="42" text-anchor="end"
+            font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+            font-size="16" fill="#64748B">VID 24AE · 2.4G / BT</text>
+      <text x="1146" y="372" text-anchor="end"
+            font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+            font-size="16" fill="#64748B">REPORT ID 0xBA · 32B</text>
+    </g>
+
+    <!-- 左侧标题与真实协议证明区 -->
+    <g id="hero-copy" transform="translate(56 44)">
+      <!-- 顶部类别眉标 -->
+      <rect x="0" y="0" width="332" height="34" rx="17" fill="#161E2B" stroke="#263347" stroke-width="1.2"/>
+      <circle cx="18" cy="17" r="5.5" fill="#22C55E"/>
+      <text x="34" y="23"
+            font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+            font-size="16" font-weight="600" fill="#CBD5E1" letter-spacing="0.4">macOS · Windows · HID 0xBA</text>
+
+      <!-- 项目主名称 + 硬件型号标签 -->
+      <text x="0" y="102"
+            font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="56" font-weight="800" fill="#F8FAFC" letter-spacing="-0.8">RapooKeys</text>
+
+      <rect x="296" y="62" width="166" height="38" rx="10" fill="#192332" stroke="#334155" stroke-width="1.2"/>
+      <text x="379" y="88" text-anchor="middle"
+            font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+            font-size="20" font-weight="700" fill="#38BDF8">MT760 mini</text>
+
+      <!-- 一句话核心价值 -->
+      <text x="0" y="148"
+            font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif"
+            font-size="22" font-weight="500" fill="#CBD5E1">不用弯腰翻鼠标拨底部开关——直发 HID 报文，双击中键瞬切设备</text>
+
+      <!-- 细分隔强调线 -->
+      <rect x="0" y="168" width="560" height="2" rx="1" fill="url(#accent-line)"/>
+
+      <!-- 真实 32 字节 0xBA 报文字节标尺（项目原生视觉母题） -->
+      <g id="hid-frame-ruler" transform="translate(0 186)">
+        <text x="0" y="16"
+              font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+              font-size="16" font-weight="600" fill="#94A3B8">OUTPUT REPORT · 32 BYTES (INDEX 7 = TARGET CHANNEL)</text>
+
+        <!-- 8 个核心字节格 -->
+        <g transform="translate(0 28)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">
+          <!-- [0] BA -->
+          <rect x="0" y="0" width="66" height="44" rx="8" fill="#122B22" stroke="#22C55E" stroke-width="1.5"/>
+          <text x="33" y="29" font-size="20" font-weight="700" fill="#4ADE80">BA</text>
+          <!-- [1] A5 -->
+          <rect x="74" y="0" width="66" height="44" rx="8" fill="#161E2B" stroke="#2B374B" stroke-width="1.2"/>
+          <text x="107" y="29" font-size="20" font-weight="600" fill="#CBD5E1">A5</text>
+          <!-- [2] AE -->
+          <rect x="148" y="0" width="66" height="44" rx="8" fill="#161E2B" stroke="#2B374B" stroke-width="1.2"/>
+          <text x="181" y="29" font-size="20" font-weight="600" fill="#CBD5E1">AE</text>
+          <!-- [3] 00 -->
+          <rect x="222" y="0" width="58" height="44" rx="8" fill="#131924" stroke="#232D3E" stroke-width="1"/>
+          <text x="251" y="29" font-size="19" fill="#64748B">00</text>
+          <!-- [4] 00 -->
+          <rect x="288" y="0" width="58" height="44" rx="8" fill="#131924" stroke="#232D3E" stroke-width="1"/>
+          <text x="317" y="29" font-size="19" fill="#64748B">00</text>
+          <!-- [5] 00 -->
+          <rect x="354" y="0" width="58" height="44" rx="8" fill="#131924" stroke="#232D3E" stroke-width="1"/>
+          <text x="383" y="29" font-size="19" fill="#64748B">00</text>
+          <!-- [6] 00 -->
+          <rect x="420" y="0" width="58" height="44" rx="8" fill="#131924" stroke="#232D3E" stroke-width="1"/>
+          <text x="449" y="29" font-size="19" fill="#64748B">00</text>
+          <!-- [7] CH = 02 高亮目标信道 -->
+          <rect x="486" y="0" width="84" height="44" rx="8" fill="#2B1F0E" stroke="#F59E0B" stroke-width="1.8"/>
+          <text x="528" y="29" font-size="20" font-weight="800" fill="#FBBF24">CH 02</text>
+          <!-- 省略号 -->
+          <text x="600" y="28" font-size="19" fill="#64748B">·· 00</text>
+        </g>
+      </g>
+
+      <!-- 底部三信道状态胶囊 -->
+      <g id="channel-pills" transform="translate(0 282)"
+         font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif">
+        <rect x="0" y="0" width="212" height="36" rx="10" fill="#151D29" stroke="#253245" stroke-width="1.2"/>
+        <circle cx="18" cy="18" r="5" fill="#22C55E"/>
+        <text x="34" y="24" font-size="18" font-weight="600" fill="#E2E8F0">CH 1 · Mac A 2.4G</text>
+
+        <rect x="224" y="0" width="212" height="36" rx="10" fill="#1D1A15" stroke="#92400E" stroke-width="1.2"/>
+        <circle cx="242" cy="18" r="5" fill="#F59E0B"/>
+        <text x="258" y="24" font-size="18" font-weight="600" fill="#FDE68A">CH 2 · Mac B 2.4G</text>
+
+        <rect x="448" y="0" width="192" height="36" rx="10" fill="#131D29" stroke="#1E3A5F" stroke-width="1.2"/>
+        <circle cx="466" cy="18" r="5" fill="#38BDF8"/>
+        <text x="482" y="24" font-size="18" font-weight="600" fill="#BAE6FD">CH 3 · Win 蓝牙</text>
+      </g>
+    </g>
+
+    <!-- 预留主体槽位占位组（合成脚本会将去背后的 hero-subject.png 精准复合到 x=740, y=24, 412x352 区域） -->
+    <g id="hero-subject-slot" transform="translate(740 24)"/>
+  </g>
+</svg>
