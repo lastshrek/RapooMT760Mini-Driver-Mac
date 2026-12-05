@@ -684,19 +684,55 @@ func baFrame(_ head: [UInt8]) -> [UInt8] {
     return f
 }
 
-func sendBA(_ device: IOHIDDevice, _ frame: [UInt8], label: String) {
+/// 当前占用 macOS「安全输入」(Secure Event Input) 的进程。
+/// 安全输入生效期间，键盘类 HID 接口（本项目的 0xBA 通道 usagePage=1/usage=6）
+/// 的报表写入会被内核拒绝（IOHIDDeviceSetReport 返回 0xE00002E2 = kIOReturnNotPermitted），
+/// 事件 tap 也收不到键盘事件——这正是「双击 Ctrl+↑ 失效 / 菜单栏切换报 not permitted」
+/// 的常见根因。注意 ioreg 里的 PID 可能已经退出（陈旧状态），此时先锁屏解锁；
+/// 仍无效则需重新登录或重启会话。
+private func secureInputOwner() -> (pid: Int32, name: String?)? {
+    let service = IOServiceGetMatchingService(
+        rapooIOMainPort, IOServiceMatching("IOHIDSystem") as CFDictionary)
+    guard service != 0 else { return nil }
+    defer { IOObjectRelease(service) }
+    var propsRef: Unmanaged<CFMutableDictionary>?
+    guard IORegistryEntryCreateCFProperties(service, &propsRef, kCFAllocatorDefault, 0) == kIOReturnSuccess,
+          let props = propsRef?.takeRetainedValue() as? [String: Any],
+          let users = props["IOConsoleUsers"] as? [[String: Any]] else { return nil }
+    for user in users {
+        if let pid = user["kCGSSessionSecureInputPID"] as? Int, pid > 0 {
+            let app = NSWorkspace.shared.runningApplications.first { $0.processIdentifier == pid }
+            return (Int32(pid), app?.localizedName)
+        }
+    }
+    return nil
+}
+
+@discardableResult
+func sendBA(_ device: IOHIDDevice, _ frame: [UInt8], label: String) -> IOReturn {
     var buf = frame
     let reportID = Int(buf[0])
     let len = buf.count
     if gDryRun {
         print("[cmd] \(label): \(hex(buf)) -> (演练模式，未发送)")
-        return
+        return kIOReturnSuccess
     }
     let ret = buf.withUnsafeMutableBufferPointer { p -> IOReturn in
         guard let base = p.baseAddress else { return kIOReturnError }
         return IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput, reportID, base, len)
     }
     print("[cmd] \(label): \(hex(buf)) -> status \(ret)")
+    if ret == kIOReturnNotPermitted {
+        if let owner = secureInputOwner() {
+            let who = owner.name.map { "\($0) (pid \(owner.pid))" }
+                      ?? "pid \(owner.pid)（进程可能已退出：状态残留）"
+            print("[cmd] ⚠️ 0xBA 写入被拒绝：macOS 安全输入(Secure Input)生效中，占用者 \(who)")
+            print("[cmd]    处理：移开密码输入框 / 退出该 App；若进程已退出，先锁屏解锁，仍无效则重新登录或重启")
+        } else {
+            print("[cmd] ⚠️ 0xBA 写入被拒绝(0xE00002E2)：检查「输入监控」授权或安全输入状态")
+        }
+    }
+    return ret
 }
 
 func findCmdDevice() -> IOHIDDevice? {
@@ -1105,10 +1141,17 @@ private func barSendChannel(_ ch: UInt8, _ label: String) {
     }
     gCmdDevice = d
     // 一帧即生效（协议文档与实测一致）；发两帧只为抗偶发丢包，间隔 0.1s 不至于卡住菜单
+    var allOK = true
     for i in 1...2 {
-        sendBA(d, baFrame([0xBA, 0xA5, 0xAE, 0x00, 0x00, 0x00, 0x00, ch]),
-               label: "\(label) #\(i)")
+        let ret = sendBA(d, baFrame([0xBA, 0xA5, 0xAE, 0x00, 0x00, 0x00, 0x00, ch]),
+                         label: "\(label) #\(i)")
+        if ret != kIOReturnSuccess { allOK = false }
         if i == 1 { Thread.sleep(forTimeInterval: 0.1) }
+    }
+    guard allOK else {
+        // 写入被系统拒绝时不要谎报成功，避免误以为已经切走
+        print("[bar] 切换未生效：0xBA 写入失败，不更新「上次目标」")
+        return
     }
     let text = "上次目标：\(barChannelName(ch))"
     gLastTarget = ch
@@ -1157,6 +1200,8 @@ private func barAXGranted() -> Bool {
 }
 
 /// 输入监控是否已授权：能否打开 usage=6 的 0xBA 通道
+/// 注意：这里只验证「能打开」，不验证「能写入」。写入被安全输入/权限拒绝时
+/// 由 sendBA 单独提示，避免误报「授权齐备、通道就绪」却根本发不出指令。
 private func barIMGranted() -> Bool {
     if gCmdDevice != nil { return true }
     guard let d = findCmdDevice() else { return false }
@@ -1649,6 +1694,12 @@ private func runBar(forceSetup: Bool = false) {
     }
     if gCmdDevice == nil {
         print("[bar] 0xBA 通道暂不可用（输入监控授权后点菜单栏「授权设置」或「重新打开指令通道」）")
+    }
+    if let owner = secureInputOwner() {
+        let who = owner.name.map { "\($0) (pid \(owner.pid))" }
+                  ?? "pid \(owner.pid)（可能已退出，状态残留）"
+        print("[bar] ⚠️ 安全输入(Secure Input)生效中：\(who)")
+        print("[bar]    此时键盘双击收不到事件、0xBA 写入会被拒绝；移开密码框/退出该 App，或锁屏解锁（无效则重启）")
     }
 
     // 建立事件监听（服务关闭时只是禁用 tap，不销毁，避免反复触发 TCC 授权）
