@@ -1759,10 +1759,12 @@ let args = CommandLine.arguments
 print("[debug] args: \(args)")
 // open/LaunchServices 启动会附加 -psn 参数，扫描已知模式名而不是按位置取
 let knownModes = ["sniff", "hid-probe", "hid-cmd", "bar", "ui", "setup"]
-var mode = args.dropFirst().first(where: { knownModes.contains($0) }) ?? "sniff"
+let explicitMode = args.dropFirst().first(where: { knownModes.contains($0) })
+let isAppBundle = Bundle.main.bundleURL.pathExtension == "app"
+var mode = explicitMode ?? (isAppBundle ? "bar" : "sniff")
 var fileArgs: [String] = []
-// open 启动无法传参，通过模式文件下发：内容形如 "hid-cmd monitor" / "hid-probe --open --seize"
-if mode == "sniff" {
+// open 启动无法传参，未显式传模式时检查模式文件（如 "hid-cmd monitor" / "hid-probe --open --seize"）
+if explicitMode == nil {
     let modeFile = "/tmp/rapookeys.mode"
     if let s = try? String(contentsOfFile: modeFile, encoding: .utf8) {
         try? FileManager.default.removeItem(atPath: modeFile)
