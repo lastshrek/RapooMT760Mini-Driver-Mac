@@ -116,5 +116,20 @@ POST
   echo "生成: $pkg  ($(du -h "$pkg" | awk '{print $1}'))  —— $label 本机信道 ${self_ch} / 双击→信道 ${target_ch}"
 }
 
-build_pkg A 1 2 "主机 A（去 B）"
-build_pkg B 2 1 "副机 B（回 A）"
+TARGET="${1:-all}"
+case "$TARGET" in
+  A)
+    build_pkg A 1 2 "主机 A（去 B）"
+    ;;
+  B)
+    build_pkg B 2 1 "副机 B（回 A）"
+    ;;
+  all)
+    build_pkg A 1 2 "主机 A（去 B）"
+    build_pkg B 2 1 "副机 B（回 A）"
+    ;;
+  *)
+    echo "用法: $0 [A|B]" >&2
+    exit 1
+    ;;
+esac
